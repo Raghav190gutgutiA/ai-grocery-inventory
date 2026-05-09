@@ -1,47 +1,103 @@
 const Inventory = require("../model/Inventory");
 
-
-exports.getInventory = async (req, res) => {
+exports.createInventory = async (req, res) => {
   try {
-    const item = await Inventory.findOne({ productId: req.params.productId });
-    res.json(item);
+
+    const inventory = await Inventory.create({
+      product: req.body.product,
+      stock: req.body.stock,
+      warehouse: req.body.warehouse
+    });
+
+    res.status(201).json(inventory);
+
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({
+      error: err.message
+    });
   }
 };
 
+exports.getInventories = async (req, res) => {
+  try {
+
+    const inventories = await Inventory.find();
+
+    res.json(inventories);
+
+  } catch (err) {
+    res.status(500).json({
+      error: err.message
+    });
+  }
+};
+
+exports.getInventoryByProductId = async (req, res) => {
+  try {
+
+    const inventory = await Inventory.findOne({
+      "product._id": req.params.productId
+    });
+
+    if (!inventory) {
+      return res.status(404).json({
+        message: "Inventory not found"
+      });
+    }
+
+    res.json(inventory);
+
+  } catch (err) {
+    res.status(500).json({
+      error: err.message
+    });
+  }
+};
 
 exports.updateStock = async (req, res) => {
   try {
-    const { productId, stock } = req.body;
 
-    const updated = await Inventory.findOneAndUpdate(
-      { productId },
-      { $set: { stock } },
-      { new: true, upsert: true }
+    const inventory = await Inventory.findOneAndUpdate(
+      {
+        "product._id": req.params.productId
+      },
+      {
+        stock: req.body.stock
+      },
+      {
+        new: true
+      }
     );
 
-    res.json(updated);
+    if (!inventory) {
+      return res.status(404).json({
+        message: "Inventory not found"
+      });
+    }
+
+    res.json(inventory);
+
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({
+      error: err.message
+    });
   }
 };
 
-exports.decreaseStock = async (req, res) => {
+exports.deleteInventory = async (req, res) => {
   try {
-    const { productId, quantity } = req.body;
 
-    const item = await Inventory.findOne({ productId });
+    await Inventory.findOneAndDelete({
+      "product._id": req.params.productId
+    });
 
-    if (!item || item.stock < quantity) {
-      return res.status(400).json({ message: "Insufficient stock" });
-    }
+    res.json({
+      message: "Inventory deleted"
+    });
 
-    item.stock -= quantity;
-    await item.save();
-
-    res.json(item);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({
+      error: err.message
+    });
   }
 };

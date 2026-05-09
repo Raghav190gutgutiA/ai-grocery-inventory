@@ -1,16 +1,21 @@
 const router = require("express").Router();
+
 const {
-  getInventory,
+  createInventory,
+  getInventories,
+  getInventoryByProductId,
   updateStock,
-  decreaseStock
+  deleteInventory
 } = require("../controllers/inventoryController");
 
+router.post("/", createInventory);
 
-router.get("/:productId", getInventory);
+router.get("/", getInventories);
 
+router.get("/:productId", getInventoryByProductId);
 
-router.put("/update", updateStock);
+router.put("/stock/:productId", updateStock);
 
-router.post("/decrease", decreaseStock);
+router.delete("/:productId", deleteInventory);
 
 module.exports = router;
